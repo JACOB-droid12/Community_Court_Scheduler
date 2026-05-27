@@ -30,9 +30,9 @@ const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 const stubState = {
   originalFetch: undefined,
-  originalNow: undefined,
+  originalDate: undefined,
   fetchInstalled: false,
-  nowInstalled: false
+  dateInstalled: false
 };
 
 function ensureCleanupHook() {
@@ -43,7 +43,7 @@ function ensureCleanupHook() {
   // stub installed and break unrelated HTTP tests.
   afterEach(() => {
     restoreFetch();
-    restoreNow();
+    restoreDate();
   });
 }
 
@@ -216,25 +216,47 @@ function restoreFetch() {
 }
 
 function freezeManilaDateAt(manilaDate) {
-  // Pin `Date.now()` (and therefore `new Date()` with no arguments) to
-  // 04:00 UTC, which falls at 12:00 noon Manila on the supplied date.
-  // That is comfortably inside the day in every timezone the page
-  // formats with, so the page's `getManilaDate()` resolves to
-  // `manilaDate` deterministically.
-  if (!stubState.nowInstalled) {
-    stubState.originalNow = Date.now;
-    stubState.nowInstalled = true;
+  // Pin `new Date()` and `Date.now()` to 04:00 UTC, which falls at
+  // 12:00 noon Manila on the supplied date. That is comfortably inside
+  // the day in every timezone the page formats with, so the page's
+  // `getManilaDate()` resolves to `manilaDate` deterministically.
+  if (!stubState.dateInstalled) {
+    stubState.originalDate = globalThis.Date;
+    stubState.dateInstalled = true;
   }
 
   const fixed = Date.parse(`${manilaDate}T04:00:00.000Z`);
-  Date.now = () => fixed;
+  const RealDate = stubState.originalDate;
+
+  globalThis.Date = class FixedDate extends RealDate {
+    constructor(...args) {
+      if (args.length === 0) {
+        super(fixed);
+        return;
+      }
+
+      super(...args);
+    }
+
+    static now() {
+      return fixed;
+    }
+
+    static parse(value) {
+      return RealDate.parse(value);
+    }
+
+    static UTC(...args) {
+      return RealDate.UTC(...args);
+    }
+  };
 }
 
-function restoreNow() {
-  if (!stubState.nowInstalled) return;
-  Date.now = stubState.originalNow;
-  stubState.originalNow = undefined;
-  stubState.nowInstalled = false;
+function restoreDate() {
+  if (!stubState.dateInstalled) return;
+  globalThis.Date = stubState.originalDate;
+  stubState.originalDate = undefined;
+  stubState.dateInstalled = false;
 }
 
 function getWeekStartDate(date) {

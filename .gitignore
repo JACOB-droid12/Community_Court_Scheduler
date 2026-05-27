@@ -15,6 +15,7 @@ data/logs/
 .impeccable/critique/
 .impeccable/live/
 .playwright-cli/
+.vercel/
 login-*-screenshot.png
 .DS_Store
 Thumbs.db
