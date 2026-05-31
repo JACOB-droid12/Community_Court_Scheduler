@@ -12,6 +12,16 @@ export function buildActivityLogListQuery(filters = {}) {
     params.date = filters.date;
   }
 
+  if (filters.fromDate) {
+    where.push("DATE(al.created_at) >= :fromDate");
+    params.fromDate = filters.fromDate;
+  }
+
+  if (filters.toDate) {
+    where.push("DATE(al.created_at) <= :toDate");
+    params.toDate = filters.toDate;
+  }
+
   if (filters.search) {
     where.push("(user.full_name LIKE :searchLike OR al.details LIKE :searchLike OR al.action LIKE :searchLike)");
     params.searchLike = `%${filters.search}%`;
@@ -28,6 +38,7 @@ export function buildActivityLogListQuery(filters = {}) {
         DATE_FORMAT(al.created_at, '%Y-%m-%d %H:%i:%s') AS created_at,
         user.full_name AS user_name,
         r.reservation_id,
+        r.reference_no,
         DATE_FORMAT(r.reservation_date, '%Y-%m-%d') AS reservation_date,
         TIME_FORMAT(r.start_time, '%H:%i:%s') AS reservation_start_time,
         TIME_FORMAT(r.end_time, '%H:%i:%s') AS reservation_end_time
@@ -61,6 +72,7 @@ export function mapActivityLogRow(row) {
     createdAt: formatDateTimeValue(row.created_at),
     userName: row.user_name || "System",
     reservationId,
+    referenceNo: row.reference_no || "",
     reservationDate: formatDateValue(row.reservation_date),
     reservationStartTime: formatTimeValue(row.reservation_start_time),
     reservationEndTime: formatTimeValue(row.reservation_end_time)

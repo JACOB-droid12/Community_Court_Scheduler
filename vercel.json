@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "express",
+  "buildCommand": "npm run frontend:build",
+  "functions": {
+    "src/server.js": {
+      "includeFiles": "{views/**,public/app/**}"
+    }
+  }
+}

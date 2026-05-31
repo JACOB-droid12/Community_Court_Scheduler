@@ -11,6 +11,7 @@ import {
 export function createDashboardRoutes({
   db,
   todayProvider = getTodayDate,
+  currentTimeProvider = getCurrentManilaTime,
   repositories = { getTimeSlots, listReservations }
 } = {}) {
   const router = Router();
@@ -46,12 +47,14 @@ export function createDashboardRoutes({
         timeSlots,
         reservations: weeklyReservations
       });
-      const summary = buildDashboardSummary({ today, todaySchedule, upcomingReservations });
+      const currentTime = currentTimeProvider();
+      const summary = buildDashboardSummary({ today, todaySchedule, upcomingReservations, currentTime });
       const nearestAvailableSlot = findNearestAvailableSlot({
         startDate: today,
         timeSlots,
         reservations: suggestionReservations,
-        searchDays: 14
+        searchDays: 14,
+        currentTime
       });
 
       response.render("dashboard", {
@@ -113,6 +116,17 @@ function getTodayDate() {
 
   const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
   return `${values.year}-${values.month}-${values.day}`;
+}
+
+function getCurrentManilaTime() {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Manila",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${values.hour}:${values.minute}`;
 }
 
 function addDays(dateString, days) {
