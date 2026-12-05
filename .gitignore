@@ -19,3 +19,14 @@ data/logs/
 login-*-screenshot.png
 .DS_Store
 Thumbs.db
+
+# Local AI/agent artifacts & scratch clutter
+CODEX_*.md
+OPUS_*.md
+MASTER-UI-PROMPT.md
+Barangay (1)/
+.kiro/
+.impeccable/
+.superpowers/
+.agents/
+skills-lock.json
